@@ -367,10 +367,13 @@ validation_table |> count(rule, name = "rows_flagged")
 validation_table
 ```
 
-**Issues and handling** (fill in after running):
+**Issues and handling** 
 
-* 2022 Bills and Bengals played 16 games (cancelled game). Kept; analysis uses win %.
 * ESPN has no playoff seeds for older seasons, so `made_playoffs` is blank for those years.
+* Browns (1996 to 1998) and Texans (before 2002) did not exist, so those panel rows have no standings. Expected.
+* ESPN's API is missing some 1980s team-seasons (27 teams listed in 1986, 1987, 1990; no Buffalo 1983 to 1985; no Tampa Bay 1984 to 1985). Left as missing; win % change is blank for the 1985, 1986, 1999, and 2002 picks.
+* Game totals do not match the schedule for 1989 Dallas and 1997 Pittsburgh and Washington (likely ties not reported by ESPN) and 2022 Buffalo and Cincinnati (cancelled game). Kept; analysis uses win %.
+* CFBD has no record for Aundray Bruce (1988) and Keyshawn Johnson (1996). Pre-draft grade left blank.
 
 # 6. Descriptive summaries
 

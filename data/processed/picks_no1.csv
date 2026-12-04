@@ -1,0 +1,41 @@
+draft_year,pick,team_name,player,pos,college,traded_pick,original_team,notes,pro_bowler,hall_of_fame,franchise,cfbd_name,cfbd_nfl_team,college_conference,height_in,weight_lb,pre_draft_rank,pre_draft_grade,cfbd_franchise,prior_wins,prior_win_pct,is_qb
+1985,1,Buffalo Bills,Bruce Smith,DE,Virginia Tech,FALSE,NA,,TRUE,TRUE,BUF,Bruce Smith,Buffalo,FBS Independents,NA,NA,NA,NA,NA,NA,NA,FALSE
+1986,1,Tampa Bay Buccaneers,Bo Jackson,RB,Auburn,FALSE,NA,Heisman Trophy winner,TRUE,FALSE,TB,Bo Jackson,Tampa Bay,SEC,NA,NA,NA,NA,NA,NA,NA,FALSE
+1987,1,Tampa Bay Buccaneers,Vinny Testaverde,QB,Miami (FL),FALSE,NA,1986 Heisman Trophy winner,TRUE,FALSE,TB,Vinny Testaverde,Tampa Bay,FBS Independents,NA,NA,NA,NA,NA,2,0.125,TRUE
+1988,1,Atlanta Falcons,Aundray Bruce,LB,Auburn,FALSE,NA,,FALSE,FALSE,ATL,NA,NA,NA,NA,NA,NA,NA,NA,3,0.2,FALSE
+1989,1,Dallas Cowboys,Troy Aikman,QB,UCLA,FALSE,NA,,TRUE,TRUE,DAL,Troy Aikman,Dallas,Pac-10,NA,NA,NA,NA,NA,3,0.1875,TRUE
+1990,1,Indianapolis Colts,Jeff George,QB,Illinois,TRUE,Atlanta,from Atlanta,FALSE,FALSE,IND,Jeff George,Indianapolis,Big Ten,NA,NA,NA,NA,NA,8,0.5,TRUE
+1991,1,Dallas Cowboys,Russell Maryland,DT,Miami (FL),TRUE,New England,from New England,TRUE,FALSE,DAL,Russell Maryland,Dallas,FBS Independents,NA,NA,NA,NA,NA,7,0.4375,FALSE
+1992,1,Indianapolis Colts,Steve Emtman,DE,Washington,FALSE,NA,,FALSE,FALSE,IND,Steve Emtman,Indianapolis,Pac-10,NA,NA,NA,NA,NA,1,0.0625,FALSE
+1993,1,New England Patriots,Drew Bledsoe,QB,Washington State,FALSE,NA,,TRUE,FALSE,NE,Drew Bledsoe,New England,Pac-10,NA,NA,NA,NA,NA,2,0.125,TRUE
+1994,1,Cincinnati Bengals,Dan Wilkinson,DT,Ohio State,FALSE,NA,,FALSE,FALSE,CIN,Dan Wilkinson,Cincinnati,Big Ten,NA,NA,NA,NA,NA,3,0.1875,FALSE
+1995,1,Cincinnati Bengals,Ki-Jana Carter,RB,Penn State,TRUE,Carolina,from Carolina,FALSE,FALSE,CIN,Ki-Jana Carter,Cincinnati,Big Ten,NA,NA,NA,NA,NA,3,0.1875,FALSE
+1996,1,New York Jets,Keyshawn Johnson,WR,USC,FALSE,NA,,TRUE,FALSE,NYJ,NA,NA,NA,NA,NA,NA,NA,NA,3,0.1875,FALSE
+1997,1,St. Louis Rams,Orlando Pace,T,Ohio State,TRUE,NY Jets,from NY Jets,TRUE,TRUE,LAR,Orlando Pace,Los Angeles,Big Ten,NA,NA,NA,NA,NA,6,0.375,FALSE
+1998,1,Indianapolis Colts,Peyton Manning,QB,Tennessee,FALSE,NA,1997 Maxwell Award winner,TRUE,TRUE,IND,Peyton Manning,Indianapolis,SEC,NA,NA,NA,NA,NA,3,0.1875,TRUE
+1999,1,Cleveland Browns,Tim Couch,QB,Kentucky,FALSE,NA,,FALSE,FALSE,CLE,Tim Couch,Cleveland,SEC,NA,NA,NA,NA,NA,NA,NA,TRUE
+2000,1,Cleveland Browns,Courtney Brown,DE,Penn State,FALSE,NA,,FALSE,FALSE,CLE,Courtney Brown,Cleveland,Big Ten,NA,NA,NA,NA,NA,2,0.125,FALSE
+2001,1,Atlanta Falcons,Michael Vick,QB,Virginia Tech,TRUE,San Diego,from San Diego,TRUE,FALSE,ATL,Michael Vick,Atlanta,Big East,NA,215,NA,NA,NA,4,0.25,TRUE
+2002,1,Houston Texans,David Carr,QB,Fresno State,FALSE,NA,,FALSE,FALSE,HOU,David Carr,Houston,Western Athletic,NA,223,NA,NA,NA,NA,NA,TRUE
+2003,1,Cincinnati Bengals,Carson Palmer,QB,USC,FALSE,NA,2002 Heisman Trophy winner,TRUE,FALSE,CIN,Carson Palmer,Cincinnati,Pac-10,NA,232,NA,NA,NA,2,0.125,TRUE
+2004,1,San Diego Chargers,Eli Manning,QB,Ole Miss,FALSE,NA,traded to NY Giants,TRUE,FALSE,LAC,Eli Manning,Los Angeles,SEC,77,221,5,98,NA,4,0.25,TRUE
+2005,1,San Francisco 49ers,Alex Smith,QB,Utah,FALSE,NA,,TRUE,FALSE,SF,Alex Smith,San Francisco,Mountain West,76,217,3,98,NA,2,0.125,TRUE
+2006,1,Houston Texans,Mario Williams,DE,NC State,FALSE,NA,,TRUE,FALSE,HOU,Mario Williams,Houston,ACC,79,295,2,98,NA,2,0.125,FALSE
+2007,1,Oakland Raiders,JaMarcus Russell,QB,LSU,FALSE,NA,,FALSE,FALSE,LV,JaMarcus Russell,Las Vegas,SEC,78,256,2,98,NA,2,0.125,TRUE
+2008,1,Miami Dolphins,Jake Long,T,Michigan,FALSE,NA,,TRUE,FALSE,MIA,Jake Long,Miami,Big Ten,79,313,4,98,NA,1,0.0625,FALSE
+2009,1,Detroit Lions,Matthew Stafford,QB,Georgia,FALSE,NA,,TRUE,FALSE,DET,Matthew Stafford,Detroit,SEC,74,225,7,96,NA,0,0,TRUE
+2010,1,St. Louis Rams,Sam Bradford,QB,Oklahoma,FALSE,NA,,FALSE,FALSE,LAR,Sam Bradford,Los Angeles,Big 12,76,236,3,97,NA,1,0.0625,TRUE
+2011,1,Carolina Panthers,Cam Newton,QB,Auburn,FALSE,NA,2010 Heisman Trophy winner,TRUE,FALSE,CAR,Cam Newton,Carolina,SEC,77,248,15,93,NA,2,0.125,TRUE
+2012,1,Indianapolis Colts,Andrew Luck,QB,Stanford,FALSE,NA,,TRUE,FALSE,IND,Andrew Luck,Indianapolis,Pac-12,76,234,1,99,NA,2,0.125,TRUE
+2013,1,Kansas City Chiefs,Eric Fisher,T,Central Michigan,FALSE,NA,,TRUE,FALSE,KC,Eric Fisher,Kansas City,Mid-American,79,306,2,96,NA,2,0.125,FALSE
+2014,1,Houston Texans,Jadeveon Clowney,DE,South Carolina,FALSE,NA,,TRUE,FALSE,HOU,Jadeveon Clowney,Houston,SEC,77,266,1,98,NA,2,0.125,FALSE
+2015,1,Tampa Bay Buccaneers,Jameis Winston,QB,Florida State,FALSE,NA,2013 Heisman Trophy winner,TRUE,FALSE,TB,Jameis Winston,Tampa Bay,ACC,76,231,1,97,NA,2,0.125,TRUE
+2016,1,Los Angeles Rams,Jared Goff,QB,California,TRUE,Tennessee,from Tennessee,TRUE,FALSE,LAR,Jared Goff,Los Angeles,Pac-12,76,215,11,91,NA,7,0.4375,TRUE
+2017,1,Cleveland Browns,Myles Garrett,DE,Texas A&M,FALSE,NA,,TRUE,FALSE,CLE,Myles Garrett,Cleveland,SEC,77,272,1,95,NA,1,0.0625,FALSE
+2018,1,Cleveland Browns,Baker Mayfield,QB,Oklahoma,FALSE,NA,2017 Heisman Trophy winner,TRUE,FALSE,CLE,Baker Mayfield,Cleveland,Big 12,73,215,11,91,NA,0,0,TRUE
+2019,1,Arizona Cardinals,Kyler Murray,QB,Oklahoma,FALSE,NA,2018 Heisman Trophy winner2019 AP Offensive Rookie of The Year,TRUE,FALSE,ARI,Kyler Murray,Arizona,Big 12,70,207,9,90,NA,3,0.1875,TRUE
+2020,1,Cincinnati Bengals,Joe Burrow,QB,LSU,FALSE,NA,2019 Heisman Trophy winner,TRUE,FALSE,CIN,Joe Burrow,Cincinnati,SEC,76,221,2,94,NA,2,0.125,TRUE
+2021,1,Jacksonville Jaguars,Trevor Lawrence,QB,Clemson,FALSE,NA,,TRUE,FALSE,JAX,Trevor Lawrence,Jacksonville,ACC,78,213,1,97,NA,1,0.0625,TRUE
+2022,1,Jacksonville Jaguars,Travon Walker,DE,Georgia,FALSE,NA,,FALSE,FALSE,JAX,Travon Walker,Jacksonville,SEC,77,272,2,93,NA,3,0.1764706,FALSE
+2023,1,Carolina Panthers,Bryce Young,QB,Alabama,TRUE,Chicago,from Chicago,FALSE,FALSE,CAR,Bryce Young,Carolina,SEC,70,204,1,96,NA,7,0.4117647,TRUE
+2024,1,Chicago Bears,Caleb Williams,QB,USC,TRUE,Carolina,2022 Heisman Trophy winner; from Carolina,FALSE,FALSE,CHI,Caleb Williams,Chicago,Pac-12,73,214,1,97,NA,7,0.4117647,TRUE

@@ -1,0 +1,22 @@
+rule,record
+Games played not equal to schedule length,1989 Dallas Cowboys games = 14
+Games played not equal to schedule length,1997 Pittsburgh Steelers games = 15
+Games played not equal to schedule length,1997 Washington Redskins games = 15
+Games played not equal to schedule length,2022 Buffalo Bills games = 16
+Games played not equal to schedule length,2022 Cincinnati Bengals games = 16
+Wrong number of teams in season,1986 teams = 27
+Wrong number of teams in season,1987 teams = 27
+Wrong number of teams in season,1990 teams = 27
+No CFBD match,1988 Aundray Bruce
+No CFBD match,1996 Keyshawn Johnson
+Panel row missing standings,1985 BUF 1983
+Panel row missing standings,1985 BUF 1984
+Panel row missing standings,1985 BUF 1985
+Panel row missing standings,1986 TB 1984
+Panel row missing standings,1986 TB 1985
+Panel row missing standings,1987 TB 1985
+Panel row missing standings,1999 CLE 1997
+Panel row missing standings,1999 CLE 1998
+Panel row missing standings,2000 CLE 1998
+Panel row missing standings,2002 HOU 2000
+Panel row missing standings,2002 HOU 2001

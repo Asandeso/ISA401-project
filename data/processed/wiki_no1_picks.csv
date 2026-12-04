@@ -1,0 +1,41 @@
+draft_year,pick,team_name,player,pos,college,traded_pick,original_team,notes,pro_bowler,hall_of_fame
+1985,1,Buffalo Bills,Bruce Smith,DE,Virginia Tech,FALSE,NA,,TRUE,TRUE
+1986,1,Tampa Bay Buccaneers,Bo Jackson,RB,Auburn,FALSE,NA,Heisman Trophy winner,TRUE,FALSE
+1987,1,Tampa Bay Buccaneers,Vinny Testaverde,QB,Miami (FL),FALSE,NA,1986 Heisman Trophy winner,TRUE,FALSE
+1988,1,Atlanta Falcons,Aundray Bruce,LB,Auburn,FALSE,NA,,FALSE,FALSE
+1989,1,Dallas Cowboys,Troy Aikman,QB,UCLA,FALSE,NA,,TRUE,TRUE
+1990,1,Indianapolis Colts,Jeff George,QB,Illinois,TRUE,Atlanta,from Atlanta,FALSE,FALSE
+1991,1,Dallas Cowboys,Russell Maryland,DT,Miami (FL),TRUE,New England,from New England,TRUE,FALSE
+1992,1,Indianapolis Colts,Steve Emtman,DE,Washington,FALSE,NA,,FALSE,FALSE
+1993,1,New England Patriots,Drew Bledsoe,QB,Washington State,FALSE,NA,,TRUE,FALSE
+1994,1,Cincinnati Bengals,Dan Wilkinson,DT,Ohio State,FALSE,NA,,FALSE,FALSE
+1995,1,Cincinnati Bengals,Ki-Jana Carter,RB,Penn State,TRUE,Carolina,from Carolina,FALSE,FALSE
+1996,1,New York Jets,Keyshawn Johnson,WR,USC,FALSE,NA,,TRUE,FALSE
+1997,1,St. Louis Rams,Orlando Pace,T,Ohio State,TRUE,NY Jets,from NY Jets,TRUE,TRUE
+1998,1,Indianapolis Colts,Peyton Manning,QB,Tennessee,FALSE,NA,1997 Maxwell Award winner,TRUE,TRUE
+1999,1,Cleveland Browns,Tim Couch,QB,Kentucky,FALSE,NA,,FALSE,FALSE
+2000,1,Cleveland Browns,Courtney Brown,DE,Penn State,FALSE,NA,,FALSE,FALSE
+2001,1,Atlanta Falcons,Michael Vick,QB,Virginia Tech,TRUE,San Diego,from San Diego,TRUE,FALSE
+2002,1,Houston Texans,David Carr,QB,Fresno State,FALSE,NA,,FALSE,FALSE
+2003,1,Cincinnati Bengals,Carson Palmer,QB,USC,FALSE,NA,2002 Heisman Trophy winner,TRUE,FALSE
+2004,1,San Diego Chargers,Eli Manning,QB,Ole Miss,FALSE,NA,traded to NY Giants,TRUE,FALSE
+2005,1,San Francisco 49ers,Alex Smith,QB,Utah,FALSE,NA,,TRUE,FALSE
+2006,1,Houston Texans,Mario Williams,DE,NC State,FALSE,NA,,TRUE,FALSE
+2007,1,Oakland Raiders,JaMarcus Russell,QB,LSU,FALSE,NA,,FALSE,FALSE
+2008,1,Miami Dolphins,Jake Long,T,Michigan,FALSE,NA,,TRUE,FALSE
+2009,1,Detroit Lions,Matthew Stafford,QB,Georgia,FALSE,NA,,TRUE,FALSE
+2010,1,St. Louis Rams,Sam Bradford,QB,Oklahoma,FALSE,NA,,FALSE,FALSE
+2011,1,Carolina Panthers,Cam Newton,QB,Auburn,FALSE,NA,2010 Heisman Trophy winner,TRUE,FALSE
+2012,1,Indianapolis Colts,Andrew Luck,QB,Stanford,FALSE,NA,,TRUE,FALSE
+2013,1,Kansas City Chiefs,Eric Fisher,T,Central Michigan,FALSE,NA,,TRUE,FALSE
+2014,1,Houston Texans,Jadeveon Clowney,DE,South Carolina,FALSE,NA,,TRUE,FALSE
+2015,1,Tampa Bay Buccaneers,Jameis Winston,QB,Florida State,FALSE,NA,2013 Heisman Trophy winner,TRUE,FALSE
+2016,1,Los Angeles Rams,Jared Goff,QB,California,TRUE,Tennessee,from Tennessee,TRUE,FALSE
+2017,1,Cleveland Browns,Myles Garrett,DE,Texas A&M,FALSE,NA,,TRUE,FALSE
+2018,1,Cleveland Browns,Baker Mayfield,QB,Oklahoma,FALSE,NA,2017 Heisman Trophy winner,TRUE,FALSE
+2019,1,Arizona Cardinals,Kyler Murray,QB,Oklahoma,FALSE,NA,2018 Heisman Trophy winner2019 AP Offensive Rookie of The Year,TRUE,FALSE
+2020,1,Cincinnati Bengals,Joe Burrow,QB,LSU,FALSE,NA,2019 Heisman Trophy winner,TRUE,FALSE
+2021,1,Jacksonville Jaguars,Trevor Lawrence,QB,Clemson,FALSE,NA,,TRUE,FALSE
+2022,1,Jacksonville Jaguars,Travon Walker,DE,Georgia,FALSE,NA,,FALSE,FALSE
+2023,1,Carolina Panthers,Bryce Young,QB,Alabama,TRUE,Chicago,from Chicago,FALSE,FALSE
+2024,1,Chicago Bears,Caleb Williams,QB,USC,TRUE,Carolina,2022 Heisman Trophy winner; from Carolina,FALSE,FALSE
