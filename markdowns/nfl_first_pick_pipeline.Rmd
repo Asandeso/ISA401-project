@@ -1,7 +1,7 @@
 ---
 title: "How Much Does the First Overall Pick Help NFL Teams?"
 subtitle: "ISA 401 Final Project: Data Pipeline"
-author: "Team XX: Name 1, Name 2, Name 3"
+author: "Team 18: Sebastian Asander, Luke Thorton"
 date: "`r Sys.Date()`"
 output:
   html_document:
