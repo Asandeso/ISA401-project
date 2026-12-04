@@ -1,0 +1,464 @@
+---
+title: "How Much Does the First Overall Pick Help NFL Teams?"
+subtitle: "ISA 401 Final Project: Data Pipeline"
+author: "Team XX: Name 1, Name 2, Name 3"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    code_folding: show
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+# Run from the repo root so data/ is the template's top-level data folder
+knitr::opts_knit$set(root.dir = normalizePath(".."))
+```
+
+# 0. Overview
+
+**Question:** How much does the #1 overall pick help the team that makes it? Covers the last 40 drafts (1985 to 2024), whether the pick was traded, and which teams have picked first most often.
+
+| Source | Method | Data |
+|--------|--------|------|
+| Wikipedia draft pages | Web scraping | #1 pick, team, position, college, traded pick, Pro Bowl flag |
+| ESPN standings | API | Team wins, losses, win %, playoffs |
+| College Football Data | API | Pre-draft ranking and grade, college, size |
+
+**Setup:** add `CFBD_API_KEY` to `.Renviron`, restart R, and keep `.Renviron` and `data/raw/` in `.gitignore`.
+
+Loads packages, sets the year range, and creates data folders.
+
+```{r packages}
+library(rvest)
+library(httr)
+library(jsonlite)
+library(dplyr)
+library(tidyr)
+library(purrr)
+library(stringr)
+library(readr)
+library(tibble)
+library(ggplot2)
+
+draft_years  <- 1985:2024
+season_years <- 1983:2025   # 2 years before first draft through last full season
+max_season   <- 2025
+
+ua <- user_agent("ISA401 student project (Miami University)")
+
+for (d in c("data/raw/draft", "data/raw/espn", "data/raw/cfbd", "data/processed")) {
+  dir.create(d, recursive = TRUE, showWarnings = FALSE)
+}
+```
+
+# 1. Web scraping: Wikipedia draft pages
+
+Downloads each draft page once, caches it, and keeps the #1 pick. Reads the Notes column to see if the pick was traded ("from [team]"), flags Pro Bowlers (marked † on Wikipedia), and cleans names. Saves `wiki_no1_picks.csv`.
+
+```{r scrape-draft}
+get_page <- function(url, cache_file, wait = 1) {
+  if (!file.exists(cache_file)) {
+    resp <- GET(url, ua)
+    stop_for_status(resp)
+    writeLines(content(resp, as = "text", encoding = "UTF-8"), cache_file)
+    Sys.sleep(wait)
+  }
+  read_html(cache_file)
+}
+
+# Returns the first column whose name matches the pattern, or NA if none
+col_like <- function(df, pattern) {
+  i <- grep(pattern, names(df), ignore.case = TRUE)
+  if (length(i) == 0) rep(NA_character_, nrow(df)) else as.character(df[[i[1]]])
+}
+
+scrape_draft_year <- function(year) {
+  url  <- paste0("https://en.wikipedia.org/wiki/", year, "_NFL_draft")
+  page <- get_page(url, file.path("data/raw/draft", paste0(year, ".html")))
+
+  tables <- html_elements(page, "table.wikitable") |> html_table()
+  tables <- keep(tables, ~ any(grepl("^Pick", names(.x))) && any(grepl("^Player", names(.x))))
+  tbl    <- tables[[which.max(map_int(tables, nrow))]]   # main selections table
+
+  tibble(
+    draft_year = year,
+    round      = parse_number(col_like(tbl, "^Rnd")),
+    pick       = parse_number(col_like(tbl, "^Pick")),
+    team_raw   = col_like(tbl, "^Team|^NFL team"),
+    player_raw = col_like(tbl, "^Player"),
+    pos        = col_like(tbl, "^Pos"),
+    college    = col_like(tbl, "^College"),
+    notes      = col_like(tbl, "^Notes")
+  )
+}
+
+clean_text <- function(x) x |> str_remove_all("\\[.*?\\]") |> str_remove_all("[†‡*#^]") |> str_squish()
+
+draft <- map_dfr(draft_years, scrape_draft_year) |>
+  filter(round == 1, pick == 1) |>
+  mutate(
+    notes         = clean_text(replace_na(notes, "")),
+    traded_pick   = str_detect(notes, regex("\\bfrom\\b", ignore_case = TRUE)),
+    original_team = str_match(notes, regex("from ([A-Za-z. ]+?)(?: via|$|,|;)", ignore_case = TRUE))[, 2],
+    pro_bowler    = str_detect(player_raw, "[†‡]"),
+    hall_of_fame  = str_detect(player_raw, "‡"),
+    player        = clean_text(player_raw),
+    team_name     = clean_text(str_remove(team_raw, "\\s*\\(.*\\)")),
+    pos           = clean_text(pos),
+    college       = clean_text(college)
+  ) |>
+  select(draft_year, pick, team_name, player, pos, college,
+         traded_pick, original_team, notes, pro_bowler, hall_of_fame)
+
+write_csv(draft, "data/processed/wiki_no1_picks.csv")
+draft
+```
+
+# 2. API: ESPN standings
+
+Pulls regular season standings for each season from ESPN's public standings API (no key needed) and saves `espn_standings.csv`.
+
+```{r espn}
+get_stat <- function(stats, nm) {
+  v <- stats[[nm]]
+  if (is.null(v)) NA_real_ else as.numeric(v)
+}
+
+get_espn_standings <- function(year) {
+  cache <- file.path("data/raw/espn", paste0(year, ".json"))
+  if (!file.exists(cache)) {
+    resp <- GET("https://site.api.espn.com/apis/v2/sports/football/nfl/standings",
+                query = list(season = year), ua)
+    stop_for_status(resp)
+    writeLines(content(resp, as = "text", encoding = "UTF-8"), cache)
+    Sys.sleep(1)
+  }
+  j <- fromJSON(cache, simplifyVector = FALSE)
+
+  map_dfr(j$children, function(conf) {
+    map_dfr(conf$standings$entries, function(e) {
+      stats <- setNames(map(e$stats, ~ .x$value), map_chr(e$stats, ~ .x$name))
+      tibble(
+        season         = year,
+        conference     = conf$abbreviation %||% conf$name,
+        team_name      = e$team$displayName,
+        wins           = get_stat(stats, "wins"),
+        losses         = get_stat(stats, "losses"),
+        ties           = get_stat(stats, "ties"),
+        win_pct        = get_stat(stats, "winPercent"),
+        points_for     = get_stat(stats, "pointsFor"),
+        points_against = get_stat(stats, "pointsAgainst"),
+        playoff_seed   = get_stat(stats, "playoffSeed")
+      )
+    })
+  })
+}
+
+standings <- map_dfr(season_years, get_espn_standings) |>
+  mutate(
+    ties          = replace_na(ties, 0),
+    playoff_seed  = na_if(playoff_seed, 0),   # ESPN has no seeds (0) for older seasons
+    point_diff    = points_for - points_against,
+    made_playoffs = playoff_seed <= case_when(season >= 2020 ~ 7, season >= 1990 ~ 6, TRUE ~ 5),
+    div_winner    = playoff_seed <= if_else(season >= 2002, 4, 3)
+  )
+
+write_csv(standings, "data/processed/espn_standings.csv")
+glimpse(standings)
+```
+
+# 3. API: College Football Data
+
+Pulls the #1 pick's pre-draft ranking, grade, and size from the `/draft/picks` endpoint and saves `cfbd_no1_picks.csv`.
+
+```{r cfbd}
+cfbd_key <- Sys.getenv("CFBD_API_KEY")
+if (cfbd_key == "") stop("CFBD_API_KEY not found. Add it to .Renviron and restart R.")
+
+get_cfbd_draft <- function(year) {
+  cache <- file.path("data/raw/cfbd", paste0(year, ".json"))
+  if (!file.exists(cache)) {
+    resp <- GET(
+      "https://api.collegefootballdata.com/draft/picks",
+      query = list(year = year),
+      add_headers(Authorization = paste("Bearer", cfbd_key))
+    )
+    stop_for_status(resp)
+    writeLines(content(resp, as = "text", encoding = "UTF-8"), cache)
+    Sys.sleep(1)
+  }
+  fromJSON(cache, flatten = TRUE) |> as_tibble()
+}
+
+cfbd <- map_dfr(draft_years, get_cfbd_draft) |>
+  filter(overall == 1) |>
+  transmute(
+    draft_year         = year,
+    pick               = overall,
+    cfbd_name          = name,
+    cfbd_nfl_team      = nflTeam,
+    college_conference = collegeConference,
+    height_in          = height,
+    weight_lb          = weight,
+    pre_draft_rank     = preDraftRanking,
+    pre_draft_grade    = preDraftGrade
+  )
+
+write_csv(cfbd, "data/processed/cfbd_no1_picks.csv")
+cfbd
+```
+
+# 4. Cleaning and merging
+
+## 4a. Team crosswalk
+
+Maps every team name to one franchise code so relocated and renamed teams match across sources.
+
+```{r crosswalk}
+name_xwalk <- tribble(
+  ~team_name, ~franchise,
+  "Arizona Cardinals", "ARI",    "Phoenix Cardinals", "ARI",
+  "St. Louis Cardinals", "ARI",  "Baltimore Colts", "IND",
+  "Atlanta Falcons", "ATL",      "Baltimore Ravens", "BAL",
+  "Buffalo Bills", "BUF",        "Carolina Panthers", "CAR",
+  "Chicago Bears", "CHI",        "Cincinnati Bengals", "CIN",
+  "Cleveland Browns", "CLE",     "Dallas Cowboys", "DAL",
+  "Denver Broncos", "DEN",       "Detroit Lions", "DET",
+  "Green Bay Packers", "GB",     "Houston Texans", "HOU",
+  "Houston Oilers", "TEN",       "Tennessee Oilers", "TEN",
+  "Tennessee Titans", "TEN",     "Indianapolis Colts", "IND",
+  "Jacksonville Jaguars", "JAX", "Kansas City Chiefs", "KC",
+  "Las Vegas Raiders", "LV",     "Oakland Raiders", "LV",
+  "Los Angeles Raiders", "LV",   "Los Angeles Rams", "LAR",
+  "St. Louis Rams", "LAR",       "Los Angeles Chargers", "LAC",
+  "San Diego Chargers", "LAC",   "Miami Dolphins", "MIA",
+  "Minnesota Vikings", "MIN",    "New England Patriots", "NE",
+  "New Orleans Saints", "NO",    "New York Giants", "NYG",
+  "New York Jets", "NYJ",        "Philadelphia Eagles", "PHI",
+  "Pittsburgh Steelers", "PIT",  "San Francisco 49ers", "SF",
+  "Seattle Seahawks", "SEA",     "Tampa Bay Buccaneers", "TB",
+  "Washington Redskins", "WAS",  "Washington Football Team", "WAS",
+  "Washington Commanders", "WAS", "Washington", "WAS"
+)
+
+draft_clean     <- left_join(draft, name_xwalk, by = "team_name")
+standings_clean <- left_join(standings, name_xwalk, by = "team_name")
+cfbd_clean      <- left_join(cfbd, rename(name_xwalk, cfbd_franchise = franchise),
+                             by = c("cfbd_nfl_team" = "team_name"))
+```
+
+## 4b. #1 pick table
+
+Joins the draft and CFBD data into one row per #1 pick and adds the team's record the season before the pick.
+
+```{r picks}
+norm_name <- function(x) {
+  x |> str_to_lower() |> str_remove_all("\\b(jr|sr|ii|iii|iv)\\b") |>
+    str_remove_all("[^a-z ]") |> str_squish()
+}
+
+picks_no1 <- draft_clean |>
+  left_join(cfbd_clean, by = c("draft_year", "pick")) |>
+  left_join(
+    standings_clean |> transmute(franchise, draft_year = season + 1,
+                                 prior_wins = wins, prior_win_pct = win_pct),
+    by = c("franchise", "draft_year")
+  ) |>
+  mutate(is_qb = pos == "QB")
+```
+
+## 4c. Team-season panel
+
+Builds one row per #1 pick per season, from 2 years before to 5 years after the draft, with the team's record and change in win % from the season before the pick.
+
+```{r panel}
+team_season_panel <- picks_no1 |>
+  select(draft_year, player, pos, is_qb, traded_pick, franchise) |>
+  crossing(years_from_pick = -2:5) |>
+  mutate(season = draft_year + years_from_pick) |>
+  filter(season <= max_season) |>
+  left_join(select(standings_clean, -team_name), by = c("franchise", "season"))
+
+baseline <- team_season_panel |>
+  filter(years_from_pick == -1) |>
+  select(draft_year, baseline_win_pct = win_pct)
+
+team_season_panel <- team_season_panel |>
+  left_join(baseline, by = "draft_year") |>
+  mutate(win_pct_change = win_pct - baseline_win_pct)
+
+glimpse(team_season_panel)
+```
+
+## 4d. #1 picks by team
+
+Counts how many times each franchise made the #1 pick.
+
+```{r by-team}
+no1_by_team <- picks_no1 |>
+  group_by(franchise) |>
+  summarise(
+    times_picked_first = n(),
+    times_traded_for   = sum(traded_pick),
+    years              = paste(draft_year, collapse = ", "),
+    players            = paste(player, collapse = ", ")
+  ) |>
+  arrange(desc(times_picked_first))
+
+no1_by_team
+```
+
+# 5. Validation
+
+Flags every row that breaks a data quality rule and saves `validation_table.csv`.
+
+```{r validation}
+expected_teams <- function(s) case_when(s < 1995 ~ 28, s < 1999 ~ 30, s < 2002 ~ 31, TRUE ~ 32)
+expected_games <- function(s) case_when(s >= 2021 ~ 17, s == 1987 ~ 15, TRUE ~ 16)  # 1987 strike
+
+check <- function(df, rule) {
+  if (nrow(df) == 0) return(NULL)
+  tibble(rule = rule, record = df$k)
+}
+
+validation_table <- bind_rows(
+  # Standings
+  standings_clean |> filter(win_pct < 0 | win_pct > 1) |>
+    mutate(k = paste(season, team_name)) |> check("Win % outside 0 to 1"),
+  standings_clean |> filter(wins + losses + ties != expected_games(season)) |>
+    mutate(k = paste(season, team_name, "games =", wins + losses + ties)) |>
+    check("Games played not equal to schedule length"),
+  standings_clean |> filter(is.na(franchise)) |>
+    mutate(k = paste(season, team_name)) |> check("Standings team not in crosswalk"),
+  standings_clean |> count(season, franchise) |> filter(n > 1) |>
+    mutate(k = paste(season, franchise)) |> check("Duplicate team-season"),
+  standings_clean |> count(season) |> filter(n != expected_teams(season)) |>
+    mutate(k = paste(season, "teams =", n)) |> check("Wrong number of teams in season"),
+
+  # Draft
+  tibble(draft_year = setdiff(draft_years, draft_clean$draft_year)) |>
+    mutate(k = as.character(draft_year)) |> check("No #1 pick scraped"),
+  draft_clean |> count(draft_year) |> filter(n > 1) |>
+    mutate(k = as.character(draft_year)) |> check("More than one #1 pick in a year"),
+  draft_clean |> filter(is.na(franchise)) |>
+    mutate(k = paste(draft_year, team_name)) |> check("Draft team not in crosswalk"),
+
+  # CFBD join
+  picks_no1 |> filter(is.na(cfbd_name)) |>
+    mutate(k = paste(draft_year, player)) |> check("No CFBD match"),
+  picks_no1 |> filter(!is.na(cfbd_name), norm_name(cfbd_name) != norm_name(player)) |>
+    mutate(k = paste(draft_year, player, "vs", cfbd_name)) |> check("Wikipedia and CFBD names differ"),
+  picks_no1 |> filter(!is.na(cfbd_franchise), cfbd_franchise != franchise) |>
+    mutate(k = paste(draft_year, franchise, "vs", cfbd_franchise)) |> check("Wikipedia and CFBD teams differ"),
+
+  # Traded picks
+  picks_no1 |> filter(traded_pick, is.na(original_team)) |>
+    mutate(k = paste(draft_year, notes)) |> check("Traded pick but original team not parsed"),
+
+  # Panel join
+  team_season_panel |> filter(is.na(win_pct)) |>
+    mutate(k = paste(draft_year, franchise, season)) |> check("Panel row missing standings")
+)
+
+write_csv(validation_table, "data/processed/validation_table.csv")
+validation_table |> count(rule, name = "rows_flagged")
+validation_table
+```
+
+**Issues and handling** (fill in after running):
+
+* 2022 Bills and Bengals played 16 games (cancelled game). Kept; analysis uses win %.
+* ESPN has no playoff seeds for older seasons, so `made_playoffs` is blank for those years.
+
+# 6. Descriptive summaries
+
+Summarizes the #1 picks: position mix, traded picks, Pro Bowl rate, and the team's record before the pick.
+
+```{r summaries}
+picks_no1 |>
+  summarise(
+    n_picks          = n(),
+    pct_qb           = mean(is_qb),
+    pct_traded       = mean(traded_pick),
+    pct_pro_bowler   = mean(pro_bowler),
+    avg_prior_wins   = mean(prior_wins, na.rm = TRUE)
+  )
+
+picks_no1 |> count(pos, sort = TRUE)
+
+picks_no1 |> filter(traded_pick) |>
+  select(draft_year, team_name, original_team, player, notes)
+```
+
+Average win % by season from the pick.
+
+```{r panel-summary}
+team_season_panel |>
+  group_by(years_from_pick) |>
+  summarise(mean_win_pct = mean(win_pct, na.rm = TRUE),
+            pct_playoffs = mean(made_playoffs, na.rm = TRUE),
+            n = n())
+```
+
+Plots average win % before and after the #1 pick.
+
+```{r plot-winpct}
+team_season_panel |>
+  group_by(years_from_pick) |>
+  summarise(win_pct = mean(win_pct, na.rm = TRUE)) |>
+  ggplot(aes(years_from_pick, win_pct)) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "grey60") +
+  geom_line(linewidth = 1, color = "steelblue") + geom_point(color = "steelblue") +
+  scale_y_continuous(labels = scales::percent) +
+  labs(title = "Team win % before and after the #1 pick",
+       x = "Seasons from draft (0 = rookie season)", y = "Average win %") +
+  theme_minimal()
+```
+
+Compares QB vs non-QB #1 picks.
+
+```{r plot-qb}
+team_season_panel |>
+  group_by(qb = if_else(is_qb, "QB", "Non-QB"), years_from_pick) |>
+  summarise(win_pct = mean(win_pct, na.rm = TRUE), .groups = "drop") |>
+  ggplot(aes(years_from_pick, win_pct, color = qb)) +
+  geom_line(linewidth = 1) + geom_point() +
+  scale_y_continuous(labels = scales::percent) +
+  labs(title = "#1 picks: QB vs non-QB", x = "Seasons from draft", y = "Average win %", color = NULL) +
+  theme_minimal()
+```
+
+Compares teams that traded for the #1 pick vs teams that earned it.
+
+```{r plot-traded}
+team_season_panel |>
+  group_by(traded = if_else(traded_pick, "Traded for pick", "Own pick"), years_from_pick) |>
+  summarise(win_pct = mean(win_pct, na.rm = TRUE), .groups = "drop") |>
+  ggplot(aes(years_from_pick, win_pct, color = traded)) +
+  geom_line(linewidth = 1) + geom_point() +
+  scale_y_continuous(labels = scales::percent) +
+  labs(title = "Traded vs own #1 pick", x = "Seasons from draft", y = "Average win %", color = NULL) +
+  theme_minimal()
+```
+
+Shows how many times each franchise picked first.
+
+```{r plot-by-team}
+ggplot(no1_by_team, aes(reorder(franchise, times_picked_first), times_picked_first)) +
+  geom_col(fill = "steelblue") +
+  coord_flip() +
+  labs(title = "#1 overall picks by franchise, 1985 to 2024", x = NULL, y = "Times picking first") +
+  theme_minimal()
+```
+
+# 7. Export for Tableau / Power BI
+
+Saves the final datasets for the dashboard.
+
+```{r export}
+write_csv(picks_no1, "data/processed/picks_no1.csv")
+write_csv(team_season_panel, "data/processed/team_season_panel.csv")
+write_csv(no1_by_team, "data/processed/no1_by_team.csv")
+```
