@@ -7,7 +7,7 @@ ISA 401 Final Project, Fall 2026, Team 18, Section A
 | Item | Link |
 |------|------|
 | Dashboard (Tableau Public) | https://public.tableau.com/app/profile/luke.thornton/viz/401FinalProject_17965933134370/Story1 |
-| Recorded technical presentation (YouTube, unlisted) | [link] |
+| Recorded technical presentation (YouTube, unlisted) | https://youtu.be/B8d47BW6lBE |
 | This repository | https://github.com/Asandeso/ISA401-project |
 
 ## Team
