@@ -15,7 +15,7 @@ ISA 401 Final Project, Fall 2026, Team 18, Section A
 | Member | What they built | Portfolio entry |
 |--------|-----------------|-----------------|
 | Sebastian Asander | Data acquisition, cleaning, and merging in R | https://asandeso.github.io/portfolio/#nfl-first-pick |
-| Luke Thornton | Tableau dashboard | [link] |
+| Luke Thornton | Tableau dashboard | https://lukethornton028.github.io/portfolio/ |
 
 ## Research Question
 
